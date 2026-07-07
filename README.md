@@ -24,5 +24,18 @@ Le projet est structuré de la manière suivante :
 ## Utilisation et Lancement
 
 Le projet propose deux modes d'interface :
-- **Version Console** : S'exécute en ligne de commande via PHP CLI.
-- **Version Web** : S'exécute dans un navigateur Web via un serveur local PHP.
+
+### Version Console
+S'exécute en ligne de commande via PHP CLI :
+```bash
+php console.php
+```
+
+### Version Web
+Démarrez le serveur de développement PHP intégré :
+```bash
+php -S localhost:8000
+```
+Puis ouvrez l'adresse suivante dans votre navigateur :
+http://localhost:8000
+
