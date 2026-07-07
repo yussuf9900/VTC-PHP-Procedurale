@@ -2,6 +2,7 @@
 require_once dirname(__FILE__) . '/controller/course_controller.php';
 require_once dirname(__FILE__) . '/controller/chauffeur_controller.php';
 require_once dirname(__FILE__) . '/view/console_view.php';
+require_once dirname(__FILE__) . '/utils/format.php';
 
 function lire_entree() {
     return trim(fgets(STDIN));
@@ -73,7 +74,7 @@ while (true) {
                 afficher_message($resultat['message'], $resultat['success']);
             } elseif ($opt === '5') {
                 $gains = obtenir_gains_chauffeur($chauffeur_id);
-                echo "Vos gains journaliers : " . number_format($gains, 2) . "€\n";
+                echo "Vos gains journaliers : " . formater_prix($gains) . "\n";
             }
         }
     }
