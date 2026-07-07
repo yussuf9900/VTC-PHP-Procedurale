@@ -2,6 +2,7 @@
 session_start();
 require_once dirname(__FILE__) . '/controller/course_controller.php';
 require_once dirname(__FILE__) . '/controller/chauffeur_controller.php';
+require_once dirname(__FILE__) . '/utils/format.php';
 
 $message = '';
 $message_type = '';
@@ -169,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <td>#<?php echo $c['id']; ?></td>
                                         <td><?php echo htmlspecialchars($c['depart']); ?></td>
                                         <td><?php echo htmlspecialchars($c['arrivee']); ?></td>
-                                        <td><strong><?php echo number_format($c['prix'], 2); ?>€</strong></td>
+                                        <td><strong><?php echo formater_prix($c['prix']); ?></strong></td>
                                         <td>
                                             <?php 
                                             $badge_class = 'badge-attente';
@@ -195,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <h2 class="card-title">Tableau de bord Chauffeur</h2>
                     <p style="color: var(--text-muted); margin-bottom: 0;">Gains cumulés aujourd'hui :</p>
                     <div class="gains-value">
-                        <?php echo number_format(obtenir_gains_chauffeur($_SESSION['chauffeur_id']), 2); ?>€
+                        <?php echo formater_prix(obtenir_gains_chauffeur($_SESSION['chauffeur_id'])); ?>
                     </div>
                     <span style="font-size: 0.85rem; color: #34D399;">Paiements garantis par VTC Connect</span>
                 </div>
@@ -226,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <tr>
                                             <td>#<?php echo $c['id']; ?></td>
                                             <td><strong>De:</strong> <?php echo htmlspecialchars($c['depart']); ?><br><strong>À:</strong> <?php echo htmlspecialchars($c['arrivee']); ?></td>
-                                            <td><?php echo number_format($c['prix'], 2); ?>€</td>
+                                            <td><?php echo formater_prix($c['prix']); ?></td>
                                             <td>
                                                 <form method="POST" style="display:inline;">
                                                     <input type="hidden" name="action" value="terminer">
@@ -270,7 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <td>#<?php echo $c['id']; ?></td>
                                         <td><?php echo htmlspecialchars($c['depart']); ?></td>
                                         <td><?php echo htmlspecialchars($c['arrivee']); ?></td>
-                                        <td><strong><?php echo number_format($c['prix'], 2); ?>€</strong></td>
+                                        <td><strong><?php echo formater_prix($c['prix']); ?></strong></td>
                                         <td>
                                             <form method="POST" style="display:inline;">
                                                 <input type="hidden" name="action" value="accepter">
