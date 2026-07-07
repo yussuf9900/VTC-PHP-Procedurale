@@ -46,14 +46,15 @@ function afficher_courses($courses) {
     echo "--------------------------------------------------------------------------------\n";
     foreach ($courses as $c) {
         $chauffeur = $c['chauffeur_id'] ? "Chauffeur #" . $c['chauffeur_id'] : "Aucun";
+        $tarif_format = formater_prix($c['prix']);
         printf(
-            "| %-2d | %-15s | %-15s | %-11s | %-9s | %-7.2f€ |\n",
+            "| %-2d | %-15s | %-15s | %-11s | %-9s | %-11s |\n",
             $c['id'],
             substr($c['depart'], 0, 15),
             substr($c['arrivee'], 0, 15),
             $c['statut'],
             $chauffeur,
-            $c['prix']
+            $tarif_format
         );
     }
     echo "--------------------------------------------------------------------------------\n";
