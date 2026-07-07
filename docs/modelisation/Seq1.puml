@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+actor "Passager" as P
+control "Front Controller\n(index.php)" as FC
+control "CourseController\n(controller/)" as CC
+boundary "Vue Formulaire\n(view/)" as Vue
+control "Validateur\n(service/)" as Val
+actor "API GPS Externe" as API
+entity "CourseModel\n(model/)" as Mod
+database "Tableau Global\n($stockage_courses)" as DB
+
+== 1. Saisie des adresses ==
+P -> FC : demander_page(page="commander")
+FC -> CC : router_vers_controleur("course")
+CC -> Vue : charger_vue("vue_commander_course")
+Vue --> P : Affiche le formulaire (Départ/Arrivée)
+
+== 2. Estimation et Validation ==
+P -> FC : soumettre_commande(depart="Gare", arrivee="Aéroport", id_passager=4)
+FC -> CC : router_vers_action("estimer_et_commander", datas)
+CC -> Val : valider_adresses(datas['depart'], datas['arrivee'])
+Val --> CC : return true (données propres)
+
+CC -> API : get_itineraire(depart, arrivee)
+API --> CC : return [distance=>15.2, temps=>25]
+CC -> CC : prix_estime = calculer_prix(15.2) // ex: 15.2 * 1.30€ + Prise en charge
+
+== 3. Enregistrement en mémoire ==
+CC -> Mod : creer_course(id_passager, depart, arrivee, prix_estime, distance)
+Mod -> Mod : id_course = generer_id_unique()
+Mod -> Mod : course = [id=>id_course, statut=>"En attente", ...]
+Mod -> DB : array_push($stockage_courses, course)
+DB --> Mod : return true
+Mod --> CC : return id_course
+
+CC -> Vue : charger_vue("vue_recherche_chauffeur", id_course, prix_estime)
+Vue --> P : Affiche "Course estimée à 22.50€. Recherche en cours..."
+@enduml

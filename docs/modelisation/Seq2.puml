@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+actor "Chauffeur" as C
+control "Front Controller" as FC
+control "CourseController" as CC
+boundary "Vue Alertes" as Vue
+entity "CourseModel" as ModCourse
+entity "ChauffeurModel" as ModChauff
+database "Tableau Global\n(Mémoire)" as DB
+
+== 1. Clic sur "Accepter" ==
+C -> FC : cliquer_accepter(id_course=104, id_chauffeur=9)
+FC -> CC : router_vers_action("accepter_course", 104, 9)
+
+== 2. Vérification de l'état (Concurrence) ==
+CC -> ModCourse : get_course_by_id(104)
+ModCourse -> DB : index = array_search(104, array_column($stockage_courses, 'id'))
+DB --> ModCourse : return index
+ModCourse -> DB : return $stockage_courses[index]
+DB --> ModCourse : return donnees_course
+ModCourse --> CC : return donnees_course
+
+alt Si donnees_course['statut'] == "En attente"
+    == 3. Assignation ==
+    CC -> ModCourse : update_course(104, ['statut'=>"Acceptée", 'id_chauffeur'=>9])
+    ModCourse -> DB : $stockage_courses[index]['statut'] = "Acceptée"
+    ModCourse -> DB : $stockage_courses[index]['id_chauffeur'] = 9
+    
+    CC -> ModChauff : update_statut_chauffeur(9, "En course")
+    ModChauff -> DB : $stockage_chauffeurs[idx]['statutActuel'] = "En course"
+    
+    CC -> Vue : charger_vue("vue_navigation_client", donnees_course)
+    Vue --> C : Affiche le GPS vers le point de départ du client
+else Si la course a déjà été prise
+    CC -> Vue : charger_vue("vue_erreur", message="Course expirée")
+    Vue --> C : Affiche "Désolé, un autre chauffeur a accepté cette course."
+end
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+actor "Passager" as P
+control "Front Controller" as FC
+control "PaiementController" as CP
+boundary "Vue Paiement" as Vue
+control "ValidateurCB" as Val
+actor "API Bancaire Externe" as Banque
+entity "PaiementModel" as ModPaie
+entity "CourseModel" as ModCourse
+database "Tableau Global\n(Mémoire)" as DB
+
+P -> FC : soumettre_paiement(cb_infos, id_course=104, montant=22.50)
+FC -> CP : router_vers_action("traiter_paiement", datas)
+
+== 1. Validation de la saisie ==
+CP -> Val : valider_format_carte(cb_infos)
+Val --> CP : return true (Format 16 chiffres valide, CVV ok)
+
+== 2. Transaction externe ==
+CP -> Banque : process_transaction(cb_infos, 22.50)
+Banque --> CP : return (statut="Accepté", transaction_id="TX-9982")
+
+== 3. Mise à jour des Tableaux Globaux ==
+alt Paiement Réussi
+    CP -> ModPaie : creer_paiement(104, 22.50, "TX-9982")
+    ModPaie -> ModPaie : id_paie = generer_id()
+    ModPaie -> DB : array_push($stockage_paiements, donnees_paie)
+    
+    CP -> ModCourse : update_course_paiement(104, "Payée")
+    ModCourse -> DB : $stockage_courses[idx]['statutPaiement'] = "Payée"
+    
+    CP -> Vue : charger_vue("vue_succes_paiement", id_course)
+    Vue --> P : Affiche le reçu "Paiement de 22.50€ validé. Merci !"
+    
+else Paiement Refusé (ex: Fonds insuffisants)
+    CP -> Banque : return (statut="Refusé")
+    CP -> Vue : charger_vue("vue_erreur", message="Carte refusée")
+    Vue --> P : Affiche "Paiement échoué, veuillez utiliser une autre carte."
+end
+@enduml

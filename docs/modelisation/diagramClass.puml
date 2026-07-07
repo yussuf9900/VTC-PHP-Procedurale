@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+class "Passagers" as Passager  {
+  - id : int
+  - nomPrenom : String
+  - motDePasse : String
+  - telephone : String
+  - email : String
+}
+
+class "Chauffeurs" as Chauffeur  {
+  - id : int
+  - nomPrenom : String
+  - motDePasse : String [ex: "yusuf"]
+  - vehiculeMarque : String
+  - vehiculePlaque : String
+  - statutActuel : String ["Disponible", "En course"]
+}
+
+class "Courses" as Course  {
+  - id : int
+  - id_passager : int
+  - id_chauffeur : int (nullable)
+  - adresseDepart : String
+  - adresseArrivee : String
+  - distanceKm : float
+  - prixEstime : float
+  - statut : String ["En attente", "Acceptée", "En cours", "Terminée"]
+  - dateHeureDemande : DateTime
+}
+
+class "Paiements" as Paiement  {
+  - id : int
+  - id_course : int
+  - montant : float
+  - datePaiement : DateTime
+  - statut : String ["Validé", "Échoué"]
+}
+
+class "Avis" as Avis  {
+  - id : int
+  - id_course : int
+  - note : int [1 à 5]
+  - commentaire : String
+}
+
+Passager "1" -- "*" Course : commande >
+Chauffeur "1" -- "*" Course : effectue >
+Course "1" *-- "0..1" Paiement : est réglée par >
+Course "1" *-- "0..1" Avis : reçoit >
+@enduml

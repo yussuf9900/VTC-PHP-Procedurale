@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+actor "Chauffeur" as C
+control "Front Controller" as FC
+control "CourseController" as CC
+boundary "Vue Trajet" as Vue
+entity "CourseModel" as ModCourse
+entity "ChauffeurModel" as ModChauff
+database "Tableau Global\n(Mémoire)" as DB
+
+== 1. Prise en charge du Passager ==
+C -> FC : cliquer_demarrer(id_course=104)
+FC -> CC : router_vers_action("demarrer_trajet", 104)
+CC -> ModCourse : update_statut(104, "En cours")
+ModCourse -> DB : $stockage_courses[idx]['statut'] = "En cours"
+CC -> Vue : charger_vue("vue_trajet_en_cours")
+Vue --> C : Affiche le compteur kilometrique et GPS
+
+== 2. Arrivée à destination ==
+C -> FC : cliquer_terminer(id_course=104)
+FC -> CC : router_vers_action("terminer_trajet", 104)
+
+CC -> ModCourse : update_statut(104, "Terminée")
+ModCourse -> DB : $stockage_courses[idx]['statut'] = "Terminée"
+
+CC -> ModChauff : update_statut_chauffeur(id_chauffeur, "Disponible")
+ModChauff -> DB : $stockage_chauffeurs[idx]['statutActuel'] = "Disponible"
+
+CC -> Vue : charger_vue("vue_recapitulatif_chauffeur", donnees_course)
+Vue --> C : Affiche "Course terminée. 22.50€ ajoutés à vos gains du jour."
+@enduml

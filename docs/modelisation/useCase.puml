@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam monochrome true
+skinparam shadowing false
+
+actor "Passager" as P
+actor "Chauffeur" as C
+actor "Système Bancaire" as Banque
+actor "API GPS" as GPS
+
+package "Plateforme VTC (Procédurale)" {
+    usecase "S'authentifier" as UC_Auth
+    
+    usecase "Commander une course" as UC_Commander
+    usecase "Estimer le prix et la distance" as UC_Estimer
+    usecase "Payer la course en ligne" as UC_Payer
+    usecase "Noter le chauffeur" as UC_Noter
+    usecase "Consulter l'historique des trajets" as UC_HistoriquePassager
+
+    usecase "Consulter les propositions en attente" as UC_ListerPropositions
+    usecase "Accepter une course" as UC_Accepter
+    usecase "Gérer le statut (Démarrer/Terminer)" as UC_GererStatut
+    usecase "Consulter les gains journaliers" as UC_Gains
+}
+
+' Relations Passager
+P --> UC_Auth
+P --> UC_Commander
+P --> UC_Payer
+P --> UC_Noter
+P --> UC_HistoriquePassager
+
+' L'authentification est obligatoire pour commander
+UC_Commander ..> UC_Auth : <<include>>
+UC_Commander ..> UC_Estimer : <<include>>
+UC_Estimer --> GPS
+UC_Payer ..> Banque : <<include>>
+
+' Relations Chauffeur
+C --> UC_Auth
+C --> UC_ListerPropositions
+C --> UC_Accepter
+C --> UC_GererStatut
+C --> UC_Gains
+
+' L'authentification est obligatoire pour le chauffeur
+UC_ListerPropositions ..> UC_Auth : <<include>>
+@enduml
